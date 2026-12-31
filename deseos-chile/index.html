@@ -3,6 +3,7 @@
 <title>Deseos Chile</title>
 <meta name="claude:search" content="App para iPhone con la lista de deseos de compras de un viaje a Chile. Se agregan cosas con foto, precio en pesos chilenos, tienda, prioridad y para quién, se marcan como compradas y se descuentan de un presupuesto en dólares y, si corresponde, del cupo de aduana. Encabezado azul lapislázuli con la cordillera y acentos rojo copihue. También: wishlist, lista de compras de viaje.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-version" content="6">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deseos Chile">
@@ -68,13 +69,13 @@ fieldset button{font-size:15px;padding:8px 13px}fieldset input{margin-top:8px;fo
 #toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:#131a3a;color:#fff;border:1px solid #47528a;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;min-height:56px}#toast span{flex:1}#toast button{background:#fff;color:#131a3a}
 /* en Netlify gratis, su insignia ocupa la esquina inferior: los botones suben para no quedar tapados */
 .nf #fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.nf #toast{bottom:calc(152px + env(safe-area-inset-bottom,0px))}.nf main{padding-bottom:180px}
-#state{margin:0;font-size:14px;color:var(--soft);padding-top:8px}
+#upd{width:100%;margin-top:8px}#state{margin:0;font-size:14px;color:var(--soft);padding-top:8px}
 </style></head><body>
 <header><svg viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#6d8bea" d="M0 120V74l60-26 50 20 70-46 60 40 70-34 60 38 90-50 80 46 70-30 90 40 100-34v82z"/><path fill="#fff" d="m180 22-38 25 20 3 17-8 18 9 22-4zM460 16l-41 23 22 4 17-8 20 10 24-4z"/><path fill="#4263cf" d="M0 120V92l90-30 80 28 100-36 90 34 110-30 90 32 110-34 130 32v32z"/><path style="fill:var(--bg)" d="M0 120v-14l120-12 130 14 140-16 140 16 130-12 140 10v14z"/></svg>
 <div class="in"><div class="top"><h1>Deseos Chile</h1><button id="setb">Ajustes</button></div>
 <button id="money"><span id="mt">Falta comprar</span><strong id="ms">$0</strong><span id="mc"></span><div id="meter" hidden><i></i><i></i></div><span id="mb"></span></button></div></header>
 <nav><div class="in"><div class="seg" id="seg"><button data-s="falta">Por comprar</button><button data-s="listo">Comprado</button><button data-s="todo">Todo</button></div>
-<div class="sel"><select id="fw" aria-label="Para quién"></select><select id="fg" aria-label="Agrupar"><option value="cat">Por categoría</option><option value="shop">Por tienda</option><option value="who">Por persona</option><option value="prio">Por prioridad</option></select></div><p id="state" role="status" hidden></p></div></nav>
+<div class="sel"><select id="fw" aria-label="Para quién"></select><select id="fg" aria-label="Agrupar"><option value="cat">Por categoría</option><option value="shop">Por tienda</option><option value="who">Por persona</option><option value="prio">Por prioridad</option></select></div><button id="upd" class="go" hidden>Hay una versión nueva. Actualizar</button><p id="state" role="status" hidden></p></div></nav>
 <main class="in"><button id="cupo" hidden><b id="ct"></b><span id="cx"><i></i><i></i></span><small id="cd"></small></button><div id="list"></div><p id="empty" hidden></p><section id="ideas"><h2>Ideas típicas de Chile</h2><div class="chips"></div></section></main>
 <button id="fab" class="go">Agregar deseo</button>
 <dialog id="dlg" aria-labelledby="dt"><form id="form"><div class="hd"><h2 id="dt"></h2><button type="button" class="x">Cerrar</button></div>
@@ -95,7 +96,7 @@ fieldset button{font-size:15px;padding:8px 13px}fieldset input{margin-top:8px;fo
 <label><span id="ql"></span><input id="quota" inputmode="numeric" placeholder="Sin cupo"></label>
 <p class="hint">Volviendo por tierra a Argentina son USD 300 por adulto y se paga 50% de lo que se pase. La ropa y el aseo de uso personal quedan fuera; pueden cambiarlo en cada producto.</p>
 <p class="hint">El presupuesto baja cada vez que marcan algo como comprado. El cambio lo ponen ustedes: 1.017 fue el cierre del dólar el 28 de diciembre.</p>
-<button type="button" id="copy">Copiar la lista como texto</button>
+<button type="button" id="copy">Copiar la lista como texto</button><p class="hint" id="ver" style="margin-top:10px"></p>
 <div class="ft"><button class="go">Guardar</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
 <script>
@@ -140,9 +141,17 @@ function toast(t,undo){const e=$("toast");e.firstChild.textContent=t;e.lastChild
 function patch(id,p){items[id]={...items[id],...p,id};if(!DEMO)q[id]={...q[id],...p};persist();draw();sync()}
 async function rpc(fn,b){const r=await fetch(API.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:API.key,"content-type":"application/json"},body:JSON.stringify({k:key,...b}),signal:AbortSignal.timeout(20000)});if(!r.ok){const e=new Error(await r.text());e.st=r.status;throw e}return r.status==204?null:r.json()}
 function state(t){$("state").hidden=!t;$("state").textContent=t||""}
+// avisa lo que cambió la otra persona; los cambios propios ya están iguales en "old"
+let synced=false;
+function news(old,rs){const m=rs.filter(i=>i.id!="cfg"&&i.name).map(i=>{const o=old[i.id];return !o||o.del&&!i.del?!i.del&&"Nuevo en la lista: "+i.name:i.del&&!o.del?"Eliminaron: "+o.name:i.done&&!o.done?"Ya compraron: "+i.name:""}).filter(Boolean);if(m.length&&$("toast").hidden)toast(m.length>1?m[0]+" y "+(m.length-1)+(m.length>2?" cambios más":" cambio más"):m[0])}
+// versión nueva: se recarga sola, pero nunca con un formulario abierto ni con cambios sin enviar
+const VER=+document.querySelector('meta[name="app-version"]').content;let fresh=0;
+async function check(){if(!fresh)try{const t=await(await fetch(location.pathname,{cache:"no-store",signal:AbortSignal.timeout(15000)})).text(),v=+(t.match(/name="app-version" content="(\d+)"/)||[])[1];if(v>VER)fresh=v}catch{}apply()}
+function apply(){if(!fresh||document.querySelector("dialog[open]")||Object.keys(q).length||busy)return;
+ try{if(+sessionStorage.getItem("deseos-try")>=fresh){$("upd").hidden=false;return}sessionStorage.setItem("deseos-try",fresh);sessionStorage.setItem("deseos-y",scrollY)}catch{$("upd").hidden=false;return}location.reload()}
 async function sync(){if(DEMO||busy)return;if(!key)return state("Abre la app con el enlace completo que te compartieron.");busy=true;
  try{for(let id;id=Object.keys(q)[0];){const p=q[id],sent=JSON.stringify(p);await rpc("deseos_push",{item_id:id,patch:p});if(JSON.stringify(q[id])==sent)delete q[id];else for(const k in p)if(q[id][k]===p[k])delete q[id][k];persist()}
- const r=await rpc("deseos_pull",{since:rev});loaded=true;state("");if(r.items.length||r.rev!=rev){for(const i of r.items)items[i.id]={...i,...q[i.id]};rev=r.rev;persist()}draw()}
+ const r=await rpc("deseos_pull",{since:rev});loaded=true;state("");const told=synced;synced=true;if(r.items.length||r.rev!=rev){const old=items;items={...items};for(const i of r.items)items[i.id]={...i,...q[i.id]};if(told)news(old,r.items);rev=r.rev;persist()}draw()}
  catch(e){console.error(e);state(/28000|no encontrada/.test(e.message)?"Este enlace no corresponde a ninguna lista. Pide el enlace completo.":e.st?"No se pudo guardar el último cambio. Se vuelve a intentar solo.":"Sin conexión. Los cambios quedan en este teléfono y se envían al volver la señal.")}
  busy=false}
 const pic=i=>{const c=CATS[catOf(i)];return /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(S(i.photo))?`<img src="${i.photo}" alt="">`:`<svg viewBox="0 0 64 64" fill="#fff" aria-hidden="true">${c[2]}</svg>`};
@@ -193,6 +202,10 @@ $("setb").onclick=$("money").onclick=$("cupo").onclick=()=>{const c=cfg();$("bud
 $("sf").onsubmit=e=>{e.preventDefault();const t=$("rate").value.trim(),r=+(/,|^\d{1,3}(\.\d{3})+$/.test(t)?t.replace(/\./g,"").replace(",","."):t);$("set").close();patch("cfg",{quota:digits($("quota").value),qcur:$("cur").value,bcur:digits($("budget").value),cur:$("cur").value,rate:r>0?r:0})};
 $("copy").onclick=async()=>{const t=all().map(i=>(i.done?"✓ ":"- ")+[i.name,N(i.qty)>1&&"x"+i.qty,N(i.price)&&clp(cost(i)),i.who&&"para "+i.who,i.shop,i.note].filter(Boolean).join(", ")).join("\n");$("set").close();try{await navigator.clipboard.writeText(t);toast("Lista copiada")}catch{toast("El teléfono no permitió copiar.")}};
 for(const b of document.querySelectorAll(".x"))b.onclick=()=>b.closest("dialog").close();
-draw();sync();if(!DEMO){setInterval(()=>document.hidden||sync(),5000);addEventListener("online",sync);document.addEventListener("visibilitychange",()=>document.hidden||sync())}
+$("ver").textContent="Versión "+VER;$("upd").onclick=()=>location.reload();
+draw();sync();if(!DEMO){
+try{const y=sessionStorage.getItem("deseos-y");if(y!=null){sessionStorage.removeItem("deseos-y");scrollTo(0,+y);if(+sessionStorage.getItem("deseos-try")<=VER)toast("La app se actualizó")}}catch{}
+check();setInterval(()=>document.hidden||check(),60000);setInterval(()=>{if(fresh)apply()},2000);
+setInterval(()=>document.hidden||sync(),5000);addEventListener("online",sync);document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();check()}});addEventListener("pageshow",e=>e.persisted&&check())}
 }
 </script></body></html>
