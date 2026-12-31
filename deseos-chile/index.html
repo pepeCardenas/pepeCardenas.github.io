@@ -41,6 +41,7 @@ article{position:relative}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}.pic svg{width:46%}
 .card b{display:block;line-height:1.2;overflow-wrap:anywhere}.card data{display:block;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
 .card small{display:block;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.shop{display:grid;place-items:center;min-height:44px;margin-top:8px;border-radius:14px;background:var(--field);text-decoration:none;font-size:15px}#open a{margin:0 0 14px;overflow-wrap:anywhere;padding:8px 12px;text-align:center}
 .must{position:absolute;left:8px;top:8px;background:#fff;color:#b01233;border-radius:9px;padding:3px 8px;font-size:13px;font-weight:800;pointer-events:none}
 .ck{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}
 .ck i{width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #1f3fa8;display:grid;place-items:center}.ck svg{width:18px;visibility:hidden}
@@ -74,13 +75,14 @@ fieldset button{font-size:15px;padding:8px 13px}fieldset input{margin-top:8px;fo
 <button id="fab" class="go">Agregar deseo</button>
 <dialog id="dlg" aria-labelledby="dt"><form id="form"><div class="hd"><h2 id="dt"></h2><button type="button" class="x">Cerrar</button></div>
 <div class="ph"><div class="pic" id="pv"></div><div><label class="file"><span id="pl">Agregar foto</span><input type="file" id="photo" accept="image/*"></label><button type="button" id="nop">Quitar foto</button></div></div>
+<div id="open" hidden></div>
 <label>Qué<input id="name" required maxlength="120" autocomplete="off" enterkeyhint="done"></label>
 <div class="two"><label>Precio de cada uno (CLP)<input id="price" inputmode="numeric" placeholder="25.0"></label><label>Cantidad<input id="qty" inputmode="numeric"></label></div><p class="hint" id="conv" hidden></p>
 <fieldset><legend>Prioridad</legend><div class="chips" id="prio"></div></fieldset>
 <fieldset><legend>Para quién</legend><div class="chips" id="who"></div><input id="whox" placeholder="Otra persona" aria-label="Otra persona" maxlength="30" autocomplete="off"></fieldset>
 <div class="two"><label>Categoría<select id="cat"></select></label><label>Tienda o ciudad<input id="shop" list="shops" maxlength="60" autocomplete="off"></label></div><datalist id="shops"></datalist>
-<label>Enlace<input id="link" type="url" inputmode="url" placeholder="https://" maxlength="1000"></label>
-<label>Talla, color, modelo<textarea id="note" rows="2" maxlength="600"></textarea></label><p id="open" hidden></p>
+<label>Enlace del producto<input id="link" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" inputmode="url" placeholder="https://" maxlength="1000"></label>
+<label>Talla, color, modelo<textarea id="note" rows="2" maxlength="600"></textarea></label>
 <div class="ft"><button type="button" id="del" class="del">Eliminar</button><button class="go">Guardar</button></div></form></dialog>
 <dialog id="set" aria-labelledby="st"><form id="sf"><div class="hd"><h2 id="st">Ajustes del viaje</h2><button type="button" class="x">Cerrar</button></div>
 <div class="two"><label>Moneda del presupuesto<select id="cur"><option value="USD">Dólares (USD)</option><option value="ARS">Pesos argentinos (ARS)</option><option value="BOB">Bolivianos (BOB)</option><option value="EUR">Euros (EUR)</option></select></label><label><span id="rl"></span><input id="rate" inputmode="decimal" placeholder="Sin conversión"></label></div>
@@ -109,7 +111,7 @@ const ST=DEMO?"deseos-demo":"deseos-"+key.slice(0,8);
 let f={s:"falta",w:"",g:"cat",...get("deseos-ui",{})},cache=get(ST,null),items=cache?.items||{},q=cache?.q||{},rev=cache?.rev||0,loaded=!!cache||DEMO,busy=false,cur=null,d=null,tm;
 document.body.classList.toggle("nf",location.hostname.endsWith(".netlify.app"));
 if(DEMO&&!cache){const t=Date.now();items={cfg:{id:"cfg",bcur:300,cur:"USD",rate:RATE0()},
-a1:{id:"a1",name:"Zapatillas para correr",cat:"ropa",price:69990,qty:1,prio:1,who:"Marcela",shop:"Santiago",note:"Talla 38",at:t},a2:{id:"a2",name:"Vino carménère",cat:"comida",price:12990,qty:3,prio:2,who:"Los dos",shop:"",at:t+1},a3:{id:"a3",name:"Joya de lapislázuli",cat:"regalo",price:35000,qty:1,prio:2,who:"Marcela",shop:"Bellavista",at:t+2},a4:{id:"a4",name:"Audífonos",cat:"tec",price:49990,qty:1,prio:3,who:"",shop:"",at:t+3},a5:{id:"a5",name:"Merkén",cat:"comida",price:3500,qty:2,prio:1,who:"Los dos",shop:"Mercado Central",done:true,drate:1017,dcur:"USD",at:t+4}}}
+a1:{id:"a1",name:"Zapatillas para correr",cat:"ropa",price:69990,qty:1,prio:1,who:"Marcela",shop:"Santiago",link:"https://www.falabella.com/falabella-cl",note:"Talla 38",at:t},a2:{id:"a2",name:"Vino carménère",cat:"comida",price:12990,qty:3,prio:2,who:"Los dos",shop:"",at:t+1},a3:{id:"a3",name:"Joya de lapislázuli",cat:"regalo",price:35000,qty:1,prio:2,who:"Marcela",shop:"Bellavista",at:t+2},a4:{id:"a4",name:"Audífonos",cat:"tec",price:49990,qty:1,prio:3,who:"",shop:"",at:t+3},a5:{id:"a5",name:"Merkén",cat:"comida",price:3500,qty:2,prio:1,who:"Los dos",shop:"Mercado Central",done:true,drate:1017,dcur:"USD",at:t+4}}}
 function RATE0(){return 1017}
 const cfg=()=>items.cfg||{},all=()=>Object.values(items).filter(i=>i.id!="cfg"&&!i.del&&i.name),cost=i=>N(i.price)*(N(i.qty)||1),catOf=i=>CATS[i.cat]?i.cat:"otros";
 const clp=n=>"$"+Math.round(n).toLocaleString("es-CL"),digits=v=>+S(v).replace(/\D/g,"")||0,fmt=n=>n?N(n).toLocaleString("es-CL"):"";
@@ -120,6 +122,9 @@ const budget=()=>{const c=cfg(),R=N(c.rate);return R>0?(c.bcur!=null?N(c.bcur):N
 // lo comprado conserva el cambio del día de la compra, aunque después se ajuste
 const spent=i=>cost(i)/(N(i.drate)>0&&i.dcur==(cfg().cur||"USD")?N(i.drate):N(cfg().rate));
 const paid=n=>n?{done:true,drate:N(cfg().rate),dcur:cfg().cur||"USD"}:{done:false};
+// acepta enlaces sin https:// o con el texto que agregan las tiendas al compartir
+const url=v=>{const t=S(v).trim(),m=t.match(/https?:\/\/[^\s<>"]+/i)?.[0]||(/^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(t)?"https://"+t:"");try{const u=new URL(m);return /^https?:$/.test(u.protocol)?u.href:""}catch{return ""}};
+const host=u=>new URL(u).hostname.replace(/^(www|m)\./,"");
 const persist=()=>put(ST,{items,q,rev});
 function toast(t,undo){const e=$("toast");e.firstChild.textContent=t;e.lastChild.hidden=!undo;e.lastChild.onclick=()=>{e.hidden=true;undo()};e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,undo?7000:3500)}
 function patch(id,p){items[id]={...items[id],...p,id};if(!DEMO)q[id]={...q[id],...p};persist();draw();sync()}
@@ -131,7 +136,7 @@ async function sync(){if(DEMO||busy)return;if(!key)return state("Abre la app con
  catch(e){console.error(e);state(/28000|no encontrada/.test(e.message)?"Este enlace no corresponde a ninguna lista. Pide el enlace completo.":e.st?"No se pudo guardar el último cambio. Se vuelve a intentar solo.":"Sin conexión. Los cambios quedan en este teléfono y se envían al volver la señal.")}
  busy=false}
 const pic=i=>{const c=CATS[catOf(i)];return /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(S(i.photo))?`<img src="${i.photo}" alt="">`:`<svg viewBox="0 0 64 64" fill="#fff" aria-hidden="true">${c[2]}</svg>`};
-const card=i=>`<article class="${i.done?"done":""}"><button class="card" data-o="${esc(i.id)}"><div class="pic" style="background:${CATS[catOf(i)][1]}">${pic(i)}</div><b>${esc(i.name)}</b>${N(i.price)?`<data>${clp(cost(i))}</data>`:""}<small>${esc([N(i.qty)>1&&i.qty+" unidades",i.who&&(i.who=="Los dos"?"Para los dos":"Para "+i.who),i.shop].filter(Boolean).join(" · "))}</small></button>${i.prio==1&&!i.done?'<span class="must">Imprescindible</span>':""}<button class="ck" data-k="${esc(i.id)}" aria-pressed="${!!i.done}" aria-label="Comprado: ${esc(i.name)}"><i><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.5"><path d="m3 8.5 3.5 3.500L13 4.5"/></svg></i></button></article>`;
+const card=i=>`<article class="${i.done?"done":""}"><button class="card" data-o="${esc(i.id)}"><div class="pic" style="background:${CATS[catOf(i)][1]}">${pic(i)}</div><b>${esc(i.name)}</b>${N(i.price)?`<data>${clp(cost(i))}</data>`:""}<small>${esc([N(i.qty)>1&&i.qty+" unidades",i.who&&(i.who=="Los dos"?"Para los dos":"Para "+i.who),i.shop].filter(Boolean).join(" · "))}</small></button>${url(i.link)?`<a class="shop" href="${esc(url(i.link))}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${esc(i.name)} en ${esc(host(url(i.link)))}">Ver en la tienda</a>`:""}${i.prio==1&&!i.done?'<span class="must">Imprescindible</span>':""}<button class="ck" data-k="${esc(i.id)}" aria-pressed="${!!i.done}" aria-label="Comprado: ${esc(i.name)}"><i><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.5"><path d="m3 8.5 3.5 3.500L13 4.5"/></svg></i></button></article>`;
 const names=()=>[...new Set(["Pepe","Marcela","Los dos",...all().map(i=>S(i.who).trim())].filter(Boolean))];
 let last="";
 function draw(){const a=all(),sum=x=>x.reduce((s,i)=>s+cost(i),0),left=a.filter(i=>!i.done),L=sum(left),D=sum(a)-L;
@@ -154,15 +159,16 @@ function draw(){const a=all(),sum=x=>x.reduce((s,i)=>s+cost(i),0),left=a.filter(
 const nid=()=>Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(5))].map(b=>(b%36).toString(36)).join("");
 function chips(){$("prio").innerHTML=Object.entries(PR).map(([k,t])=>`<button type="button" data-p="${k}" aria-pressed="${d.prio==k}">${t}</button>`).join("");$("who").innerHTML=names().map(n=>`<button type="button" data-w="${esc(n)}" aria-pressed="${d.who==n}">${esc(n)}</button>`).join("")}
 function prev(){$("pv").innerHTML=pic({...d,cat:$("cat").value});$("pv").style.background=CATS[$("cat").value][1];$("nop").hidden=!d.photo;$("pl").textContent=d.photo?"Cambiar foto":"Agregar foto";const t=conv(digits($("price").value)*(digits($("qty").value)||1));$("conv").hidden=!t;$("conv").textContent=t}
+function go(){const u=url($("link").value);$("open").hidden=!u;$("open").replaceChildren();if(u){const a=document.createElement("a");a.className="shop";a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver en "+host(u);$("open").append(a)}}
 function edit(id){cur=id;d={prio:2,who:f.w,qty:1,cat:"otros",...items[id]};$("dt").textContent=id?"Editar deseo":"Nuevo deseo";for(const k of["name","shop","link","note"])$(k).value=S(d[k]);$("price").value=fmt(d.price);$("qty").value=N(d.qty)||1;$("cat").value=catOf(d);$("whox").value="";$("photo").value="";$("del").hidden=!id;$("shops").innerHTML=[...new Set(all().map(i=>S(i.shop)).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join("");
- const ok=/^https?:\/\//i.test(S(d.link));$("open").hidden=!ok;$("open").replaceChildren();if(ok){const a=document.createElement("a");a.href=d.link;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir el enlace";$("open").append(a)}
+ go();
  chips();prev();$("dlg").showModal();$("dlg").scrollTop=0}
 $("cat").innerHTML=Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c[0]}</option>`).join("");
-$("fab").onclick=()=>edit(null);$("cat").onchange=prev;$("price").oninput=()=>{$("price").value=fmt(digits($("price").value));prev()};$("qty").oninput=prev;
+$("fab").onclick=()=>edit(null);$("cat").onchange=prev;$("price").oninput=()=>{$("price").value=fmt(digits($("price").value));prev()};$("qty").oninput=prev;$("link").oninput=go;
 $("prio").onclick=e=>{const p=e.target.dataset.p;if(p){d.prio=+p;chips()}};$("who").onclick=e=>{const w=e.target.dataset.w;if(w){d.who=d.who==w?"":w;$("whox").value="";chips()}};
 $("nop").onclick=()=>{d.photo="";prev()};
 $("photo").onchange=async()=>{const x=$("photo").files[0];if(!x)return;const u=URL.createObjectURL(x);try{const m=new Image();m.src=u;await m.decode();const k=Math.min(1,900/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement("canvas");c.width=m.naturalWidth*k;c.height=m.naturalHeight*k;c.getContext("2d").drawImage(m,0,0,c.width,c.height);let z=.78,s;do s=c.toDataURL("image/jpeg",z);while(s.length>300000&&(z-=.15)>.1);d.photo=s;prev()}catch{toast("No se pudo leer esa foto.")}URL.revokeObjectURL(u)};
-$("form").onsubmit=e=>{e.preventDefault();const o=items[cur]||{},v={name:$("name").value.trim(),price:digits($("price").value),qty:digits($("qty").value)||1,prio:d.prio,who:$("whox").value.trim()||S(d.who),cat:$("cat").value,shop:$("shop").value.trim(),link:$("link").value.trim(),note:$("note").value.trim(),photo:S(d.photo)};if(!v.name)return;
+$("form").onsubmit=e=>{e.preventDefault();const o=items[cur]||{},v={name:$("name").value.trim(),price:digits($("price").value),qty:digits($("qty").value)||1,prio:d.prio,who:$("whox").value.trim()||S(d.who),cat:$("cat").value,shop:$("shop").value.trim(),link:url($("link").value)||$("link").value.trim(),note:$("note").value.trim(),photo:S(d.photo)};if(!v.name)return;
  const p=cur?Object.fromEntries(Object.entries(v).filter(([k,x])=>x!==(o[k]??""))):{...v,done:false,at:Date.now()};$("dlg").close();if(Object.keys(p).length)patch(cur||nid(),p)};
 $("del").onclick=()=>{const id=cur;$("dlg").close();patch(id,{del:true});toast("Eliminado",()=>patch(id,{del:false}))};
 $("list").onclick=e=>{const o=e.target.closest("[data-o]"),k=e.target.closest("[data-k]");if(k){const id=k.dataset.k,n=!items[id].done;const i=items[id];patch(id,paid(n));toast(!n?"De vuelta en la lista":!N(i.price)?"Comprado. Tócalo y ponle el precio para descontarlo.":budget()?"Comprado: "+mon(spent(items[id]),cfg().cur)+" menos":"Comprado",()=>patch(id,{done:!n}))}else if(o)edit(o.dataset.o)};
