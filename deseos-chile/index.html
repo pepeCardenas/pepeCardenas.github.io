@@ -61,6 +61,8 @@ fieldset button{font-size:15px;padding:8px 13px}fieldset input{margin-top:8px;fo
 .file:focus-within{outline:3px solid var(--blue)}
 .hint{color:var(--soft);font-size:14px;margin:-6px 0 14px}.del{color:var(--red)}a{color:var(--blue);font-weight:600}
 #toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:#131a3a;color:#fff;border:1px solid #47528a;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;min-height:56px}#toast span{flex:1}#toast button{background:#fff;color:#131a3a}
+/* en Netlify gratis, su insignia ocupa la esquina inferior: los botones suben para no quedar tapados */
+.nf #fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.nf #toast{bottom:calc(152px + env(safe-area-inset-bottom,0px))}.nf main{padding-bottom:180px}
 #state{margin:0;font-size:14px;color:var(--soft);padding-top:8px}
 </style></head><body>
 <header><svg viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#6d8bea" d="M0 120V74l60-26 50 20 70-46 60 40 70-34 60 38 90-50 80 46 70-30 90 40 100-34v82z"/><path fill="#fff" d="m180 22-38 25 20 3 17-8 18 9 22-4zM460 16l-41 23 22 4 17-8 20 10 24-4z"/><path fill="#4263cf" d="M0 120V92l90-30 80 28 100-36 90 34 110-30 90 32 110-34 130 32v32z"/><path style="fill:var(--bg)" d="M0 120v-14l120-12 130 14 140-16 140 16 130-12 140 10v14z"/></svg>
@@ -105,6 +107,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 let key=location.hash.slice(1);if(!DEMO){if(key)put("deseos-key",key);else key=get("deseos-key","")}
 const ST=DEMO?"deseos-demo":"deseos-"+key.slice(0,8);
 let f={s:"falta",w:"",g:"cat",...get("deseos-ui",{})},cache=get(ST,null),items=cache?.items||{},q=cache?.q||{},rev=cache?.rev||0,loaded=!!cache||DEMO,busy=false,cur=null,d=null,tm;
+document.body.classList.toggle("nf",location.hostname.endsWith(".netlify.app"));
 if(DEMO&&!cache){const t=Date.now();items={cfg:{id:"cfg",budget:300000,cur:"USD",rate:RATE0()},
 a1:{id:"a1",name:"Zapatillas para correr",cat:"ropa",price:69990,qty:1,prio:1,who:"Marcela",shop:"Santiago",note:"Talla 38",at:t},a2:{id:"a2",name:"Vino carménère",cat:"comida",price:12990,qty:3,prio:2,who:"Los dos",shop:"",at:t+1},a3:{id:"a3",name:"Joya de lapislázuli",cat:"regalo",price:35000,qty:1,prio:2,who:"Marcela",shop:"Bellavista",at:t+2},a4:{id:"a4",name:"Audífonos",cat:"tec",price:49990,qty:1,prio:3,who:"",shop:"",at:t+3},a5:{id:"a5",name:"Merkén",cat:"comida",price:3500,qty:2,prio:1,who:"Los dos",shop:"Mercado Central",done:true,at:t+4}}}
 function RATE0(){return 1017}
