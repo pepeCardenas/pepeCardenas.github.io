@@ -123,7 +123,7 @@ async function sync(){if(DEMO||busy)return;if(!key)return state("Abre la app con
  busy=false}
 const pic=i=>{const c=CATS[catOf(i)];return /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(S(i.photo))?`<img src="${i.photo}" alt="">`:`<svg viewBox="0 0 64 64" fill="#fff" aria-hidden="true">${c[2]}</svg>`};
 const card=i=>`<article class="${i.done?"done":""}"><button class="card" data-o="${esc(i.id)}"><div class="pic" style="background:${CATS[catOf(i)][1]}">${pic(i)}</div><b>${esc(i.name)}</b>${N(i.price)?`<data>${clp(cost(i))}</data>`:""}<small>${esc([N(i.qty)>1&&i.qty+" unidades",i.who&&(i.who=="Los dos"?"Para los dos":"Para "+i.who),i.shop].filter(Boolean).join(" · "))}</small></button>${i.prio==1&&!i.done?'<span class="must">Imprescindible</span>':""}<button class="ck" data-k="${esc(i.id)}" aria-pressed="${!!i.done}" aria-label="Comprado: ${esc(i.name)}"><i><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.5"><path d="m3 8.5 3.5 3.500L13 4.5"/></svg></i></button></article>`;
-const names=()=>[...new Set(["Marcela","Los dos",...all().map(i=>S(i.who).trim())].filter(Boolean))];
+const names=()=>[...new Set(["Pepe","Marcela","Los dos",...all().map(i=>S(i.who).trim())].filter(Boolean))];
 let last="";
 function draw(){const a=all(),sum=x=>x.reduce((s,i)=>s+cost(i),0),left=a.filter(i=>!i.done),L=sum(left),D=sum(a)-L,B=N(cfg().budget);
  $("ms").textContent=clp(L);$("mc").textContent=[left.length+(left.length==1?" deseo":" deseos"),conv(L)].filter(Boolean).join(" · ");
